@@ -1422,9 +1422,17 @@ public final class AccurateMath {
     public static double log10(final double x) {
         final double[] hiPrec = new double[2];
 
-        final double lores = log(x, hiPrec);
-        if (Double.isInfinite(lores)) { // don't allow this to be converted to NaN
-            return lores;
+        final double xm1 = x - 1;
+        if (xm1 > -1e-6 && xm1 < 1e-6) {
+            // Value is close to 1, do a Taylor series of log(1 + xm1).
+            // The logarithm of the mantissa and the exponent cancel for x < 1.
+            hiPrec[0] = xm1;
+            hiPrec[1] = (xm1 * F_1_3 - F_1_2) * xm1 * xm1;
+        } else {
+            final double lores = log(x, hiPrec);
+            if (Double.isInfinite(lores)) { // don't allow this to be converted to NaN
+                return lores;
+            }
         }
 
         final double tmp = hiPrec[0] * HEX_40000000;

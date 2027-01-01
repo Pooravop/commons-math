@@ -314,6 +314,17 @@ public class AccurateMathTest {
     }
 
     @Test
+    public void testLog10NearOne() {
+        for (int exp = -52; exp <= -7; exp++) {
+            final double d = Math.scalb(1.0, exp);
+            for (final double x : new double[] {1 - d, 1 - 0.75 * d, 1 + d, 1 + 1.5 * d}) {
+                final double expected = StrictMath.log10(x);
+                Assert.assertEquals("x = " + x, expected, AccurateMath.log10(x), 2 * Math.ulp(expected));
+            }
+        }
+    }
+
+    @Test
     public void testLog10Accuracy() {
         double maxerrulp = 0.0;
 
